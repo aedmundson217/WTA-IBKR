@@ -1,0 +1,110 @@
+; ===================================================================
+; ORB-Botv2-IBKR.cfg — settings for ORB-Botv2-IBKR.py ON TOP OF WTA-Bot-IBKR.cfg
+; WTA-Bot-IBKR.cfg is read first; anything here overrides it. Everything not set here —
+; Gateway host/ports, AllowLiveOrders, ApiPath, [Email] (sender + app password via
+; CredentialsFrom) — is WTA-Bot-IBKR's, kept in ONE place.
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+; Its own API connection ids (WTA-Bot-IBKR 41 / 42, Supertrend-Bot-IBKR 43 / 44, ORB-Bot-IBKR 45 / 46)
+LiveClientId = 47
+PaperClientId = 48
+; ORBv2 trades MNQ / MES like the other three bots. On ONE account IBKR nets each contract into one
+; position, so the bots block each other: ORBv2 refuses to start on an account WTA-Bot-IBKR
+; (DUXXXXXXX), Supertrend-Bot-IBKR (DUXXXXXXX) or ORB-Bot-IBKR uses, unless this is true.
+AllowSharedAccount = false
+; ORBv2's own linked paper account + Gateway (verified 2026-11-11: Gateway 4008 = DUXXXXXXX).
+; Without these it inherits WTA-Bot-IBKR's DUXXXXXXX and refuses to start.
+PaperAccountId = 
+PaperPort = 4008
+; LiveAccountId = 
+HeartbeatMinutes = 15
+
+[Trading]
+; MNQ and MES only. Quarterly contracts, chosen and rolled automatically.
+SymbolsToTrade = MNQ,MES
+AiKey = 02171972-ORBV2-IBKR
+
+[Signals]
+; ORB v2 runs on 5-minute bars (IBKR TRADES bars, extended hours)
+Granularity = M5
+
+[ORBv2]
+; ---- sessions ----
+; Session.<LABEL> = rangeStart rangeEnd lastEntry   (ET; a range may cross midnight)
+; The range = bars OPENING in [rangeStart, rangeEnd); the FIRST bar per session day that closes
+; beyond it, opening in [rangeEnd, lastEntry), is the trade. A 4th token (currency) is
+; forex-only and is ignored here.
+;
+; DEFAULT: NY = the first 30 minutes of the US cash open, entries to noon. This is the
+; NY30 range of backtest_orb_v2.py (its only US-session range). Chosen for MNQ / MES because
+; the 09:30 cash open is where index-futures volume and the day's range expansion happen,
+; and a 30-minute range gives a structural stop well clear of the 0.25-point tick (typically
+; tens of points on MNQ). The OANDA bot's ASIA session was picked for FOREX; on index
+; futures the Asian hours are the thinnest of the day. NOT backtested on futures — the
+; v2 backtest ran on 10 forex pairs only (roughly break-even).
+Session.NY = 09:30 10:00 12:00
+; Alternatives (uncomment to add; each session has its own first break and entry cap):
+; Session.ASIA = 19:00 03:00 08:00     ; ORB_Botv2's OANDA session; Globex is open 18:00-17:00 ET
+Session.LDN = 03:00 04:00 08:00        ; first London hour (enabled 11/12 at Anthony's request)
+;
+; FLATTEN vs SESSIONS: every bot trade is closed at [Session] FlattenAtET (16:15 below).
+; A session's ENTRY window must end by then — the bot refuses to start otherwise, because it
+; does not scan between the flatten and midnight and a later entry would ride through the CME
+; 17:00 close. A range may cross midnight (ASIA) or even span the flatten: it is only read from
+; history. A range covering 17:00-18:00 ET (the CME break, no bars) falls short of
+; MinRangeBarsPct and is never traded — the bot warns at start.
+;
+; ---- signal ----
+StopMode = range               ; range = opposite side of the range | mid = midpoint | atr
+AtrLength = 14                 ; StopMode = atr only
+StopAtr = 1.0                  ; StopMode = atr only
+; trend = the break closes on the side of EMA288(M5) (~1 day of ETH bars), as ORB_Botv2.cfg;
+; a first break against it = no trade that session
+UseTrend = true
+TrendEmaLength = 288
+MinRangeBarsPct = 80           ; a range missing > 20% of its bars (gap, holiday) is not traded
+MaxEntriesPerSession = 1       ; per contract, per session, per day
+; ---- gates at the fill ----
+MinRewardRiskAtFill = 1.0      ; reward to the target / risk to the stop at the fill (target set only)
+MaxRiskUsd = 0                 ; 0 = off; else skip a break whose 1R costs more than this
+; ---- trail (only if [Exits] TrailEnabled = true): ORB-Bot-IBKR's bar-close trail ----
+; USER 2026-11-11 12:00 ET: trail ON at 0.5R / 0.5R (ORB-Bot-IBKR's values), added to the open
+; MNQ long 261111-1 — was 1.0 / 1.0 with the trail off (.bak-trail has the old file)
+TrailArmR = 0.5
+TrailDistanceR = 0.5
+; ---- bot runtime ----
+; Complete M5 bars read each scan (1000 = ~3.5 days with overnight bars: the EMA288 warm-up,
+; and a midnight-crossing range, fit)
+CandleCount = 1000
+; Seconds after each 5-min close before the bar is read
+ScanDelaySeconds = 5
+; A break is entered only if its bar closed less than this long ago (no chasing after a restart)
+StartupGraceSeconds = 120
+; An entry that failed for a temporary reason (Gateway down, not filled) is retried
+RetrySeconds = 15
+RetryForMinutes = 3
+
+[Exits]
+; tp1 = 1R, tp2 = 2R off the break close (R = close - stop), an IBKR LMT in the stop's OCA
+; group; none = stop or flatten only. tp2 = ORB_Botv2's setting (its backtest pick).
+TakeProfitLevel = tp2
+TrailEnabled = true
+
+[Session]
+; USER policy: futures flatten at 16:15 ET (ORB-Bot-IBKR flattens at 16:00 only because its Pine does)
+FlattenAtET = 16:15
+FlattenAtClose = true
+FlattenFutures = true
+
+[Sizing]
+; 1 contract. pip = FuturesContracts each
+Mode = pip
+FuturesContracts = 1
+
+[Report]
+Directory = C:\Projects\AI-Trading\WTA-IBKR\ORBv2-IBKR_reports
+
+[Safety]
+DryRun = false

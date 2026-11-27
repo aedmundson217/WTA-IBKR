@@ -1,0 +1,23 @@
+; ===================================================================
+; ORB-Botv3-IBKR.cfg — read AFTER WTA-Bot-IBKR.cfg and ORB-Botv2-IBKR.cfg (which supply the
+; Gateway 4008, account DUXXXXXXX, clientId 48/47, AI key, sessions, TP2, [Email] — everything).
+; Only the dollar trail lives here. USER 2026-11-12: same account and key as ORB-Botv2-IBKR; never
+; run both at once (they share the instance lock and the trade book, so stop the original first).
+; ===================================================================
+
+[DollarTrail]
+; <symbol> = <arm $> <trail $>  — unrealised profit on the WHOLE position (MNQ $2/pt, MES $5/pt).
+; At +<arm> an IBKR TRAIL <trail $> behind joins the range stop / TP2 OCA group (both stay).
+; It REPLACES ORBv2's breakeven + 0.5R bar-close trail for that symbol.
+; Blank / off = ORBv2's bar-close trail ([ORBv2] TrailArmR / TrailDistanceR, [Exits] TrailEnabled).
+MNQ = 400 150                  ; 1 contract: arm at +200 pts, trail 75 pts
+MES = 100 50                   ; 1 contract: arm at +20 pts,  trail 10 pts
+
+[ORBv2]
+; USER 2026-11-18: skip a break whose 1R (range stop distance x $/pt x 1 contract) is above $700.
+; Overrides ORB-Botv2-IBKR.cfg's MaxRiskUsd = 0 for ORB-Botv3 only (ORB-Botv4 has its own cfg).
+; Backtest 06-16..11-17 (backtests\backtest_risk_cap.py): MNQ +$1,591 -> +$2,630 (10 of 145 skipped,
+; 600-700 all better); MES unchanged (max 1R $679). Would have skipped 11/18's MNQ short (1R $765).
+; MaxRiskEnabled = true / false switches the cap on / off and keeps the MaxRiskUsd value
+MaxRiskEnabled = true
+MaxRiskUsd = 700

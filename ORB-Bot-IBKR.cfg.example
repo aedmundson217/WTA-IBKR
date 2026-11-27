@@ -1,0 +1,70 @@
+; ===================================================================
+; ORB-Bot-IBKR.cfg — settings for ORB-Bot-IBKR.py ON TOP OF WTA-Bot-IBKR.cfg
+; WTA-Bot-IBKR.cfg is read first; anything here overrides it. Everything not set here —
+; Gateway host/ports, accounts, AllowLiveOrders, ApiPath, [Email] (sender + app password
+; via CredentialsFrom) — is WTA-Bot-IBKR's, kept in ONE place.
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+; Its own API connection ids (WTA-Bot-IBKR 41 / 42, Supertrend-Bot-IBKR 43 / 44)
+LiveClientId = 45
+PaperClientId = 46
+; ORB trades MNQ / MES like the other two bots. On ONE account IBKR nets each contract into one
+; position, so the bots block each other: ORB refuses to start on an account WTA-Bot-IBKR
+; (DUXXXXXXX) or Supertrend-Bot-IBKR (DUXXXXXXX) uses, unless this is true.
+AllowSharedAccount = false
+; ORB's own linked paper account + Gateway (verified 2026-11-11: Gateway 4006 = DUXXXXXXX)
+PaperAccountId = 
+PaperPort = 4006
+; LiveAccountId = 
+HeartbeatMinutes = 15
+
+[Trading]
+; MNQ and MES only. Quarterly contracts, chosen and rolled automatically.
+SymbolsToTrade = MNQ,MES
+AiKey = 02171972-ORB-IBKR
+
+[Signals]
+; The Pine strategy runs on 5-minute bars
+Granularity = M5
+
+[ORB]
+; ---- the Pine inputs of "MNQ ORB Momentum v2" (same defaults) ----
+OrMinutes = 15                 ; opening range from 09:30 ET
+MaxEntriesPerDay = 2           ; per contract, per ET date
+AtrLength = 14
+StopAtrMult = 1.0              ; stop = fill -/+ 1.0 x ATR = 1R
+TrailArmR = 0.5                ; at MFE +0.5R the stop goes to breakeven ...
+TrailDistanceR = 0.5           ; ... then trails 0.5R behind each bar's high / low
+UseEma = false                 ; Pine v2: OFF (ablation: earns nothing)
+EmaLength = 50
+UseVolume = true               ; Pine v2: ON
+VolumeSmaLength = 20
+VolumeMult = 1.2               ; breakout bar volume > 1.2 x SMA(volume, 20)
+LastEntryET = 14:00            ; no breakout bar opening at/after this
+FlattenAtET = 16:00            ; Pine flatAt
+; ---- bot runtime ----
+; false = indicators over ALL IBKR bars incl. overnight (a TradingView futures chart's default);
+; true  = 09:30-16:00 bars only (a chart set to RTH)
+RthBarsOnly = false
+; Complete M5 bars read each scan (600 = ~2 days with overnight bars)
+CandleCount = 600
+; Seconds after each 5-min close before the bar is read
+ScanDelaySeconds = 5
+; A breakout is entered only if its bar closed less than this long ago (no chasing after a restart)
+StartupGraceSeconds = 120
+; An entry that failed for a temporary reason (Gateway down, not filled) is retried
+RetrySeconds = 15
+RetryForMinutes = 3
+
+[Sizing]
+; Pine: 1 contract. pip = FuturesContracts each; risk = RiskUsdPerTrade / (1R in $)
+Mode = pip
+FuturesContracts = 1
+
+[Report]
+Directory = C:\Projects\AI-Trading\WTA-IBKR\ORB-IBKR_reports
+
+[Safety]
+DryRun = false

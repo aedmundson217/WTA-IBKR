@@ -1,0 +1,14 @@
+; ===================================================================
+; Supertrend-Bot2-IBKR.cfg — read AFTER WTA-Bot-IBKR.cfg and Supertrend-Bot-IBKR.cfg (which
+; supply the Gateway 4004, account DUXXXXXXX, clientId 44/43, AI key, the 30-point trail,
+; [Email] — everything). Only the dollar trail lives here. USER 2026-11-12: same account and key
+; as Supertrend-Bot-IBKR; never run both at once (shared instance lock and trade book).
+; ===================================================================
+
+[DollarTrail]
+; <symbol> = <arm $> <trail $>  — unrealised profit on the WHOLE position (MNQ $2/pt, MES $5/pt).
+; The 30-point trail from Supertrend-Bot-IBKR.cfg is attached on fill as before; at +<arm> it is
+; CHANGED IN PLACE to <trail $> behind the current price (for MNQ that widens 30 -> 50 pts).
+MNQ = 200 100                  ; 1 contract: arm at +100 pts, then trail 50 pts
+; USER 2026-11-12: MES stays on the 30-point trail only
+MES = off

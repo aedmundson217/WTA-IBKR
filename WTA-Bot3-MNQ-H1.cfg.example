@@ -1,0 +1,35 @@
+; ===================================================================
+; WTA-Bot3-MNQ-H1.cfg — WTA-Bot3.py variant: MNQ ONLY on 1-HOUR signals, its OWN account (USER 2026-11-17).
+; Read AFTER WTA-Bot-IBKR.cfg (gates, ADX, sizing, session 09:30-15:45 / 16:15 flatten, Gateway host,
+; AllowLiveOrders, [Email] via CredentialsFrom). WTA-Bot2-IBKR.cfg is NOT read: the dollar trail is here.
+; Backtest 2026-06-17..11-17 (backtests\backtest_wta_tf_m5exits.py, $ trail on 5-min bars, 1 contract):
+; H1 MNQ -$1,710 over 22 trades — paper test only.
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+; Own API connection ids (WTA 41/42, Supertrend 43/44, ORB 45/46, ORBv2/v3 47/48, WTA3 MES 49/50, WTA3 MNQ 51/52, ORBv4 53/54)
+LiveClientId = 51
+PaperClientId = 52
+; WTA-Bot3 MNQ-H1 needs ITS OWN paper account + Gateway. It refuses to start while PaperAccountId is
+; blank, and refuses an account any other IBKR bot uses.
+AllowSharedAccount = false
+; Fill in the new account id, and set the port its IB Gateway listens on:
+PaperAccountId =
+PaperPort = 4012
+
+[Trading]
+SymbolsToTrade = MNQ
+AiKey = 02171972-WTA-BOT3-MNQ-H1
+
+[Signals]
+; 1-hour bars; 576 of them (~5 weeks) for the engine and the adaptive ADX, as on M5
+Granularity = H1
+CandleCount = 576
+
+[DollarTrail]
+; <symbol> = <arm $> <trail $> on the whole position — WTA-Bot2-IBKR's values
+MNQ = 200 100                  ; 1 contract: arm at +100 pts, trail 50 pts
+
+[Report]
+Directory = C:\Projects\AI-Trading\WTA-IBKR\WTA3-IBKR_reports

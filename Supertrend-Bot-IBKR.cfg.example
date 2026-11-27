@@ -1,0 +1,82 @@
+; ===================================================================
+; Supertrend-Bot-IBKR.cfg — settings for Supertrend-Bot-IBKR.py ON TOP OF WTA-Bot-IBKR.cfg
+; WTA-Bot-IBKR.cfg is read first; anything here overrides it. Everything not set here —
+; Gateway host/ports, accounts, AllowLiveOrders, ApiPath, [Email] (sender + app password
+; via CredentialsFrom), [Session] hours — is WTA-Bot-IBKR's, kept in ONE place.
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+; Its own API connection ids (WTA-Bot-IBKR uses 41 / 42)
+LiveClientId = 43
+PaperClientId = 44
+; Both bots trade MNQ / MES. On ONE account IBKR nets each contract into one position, so the
+; bots block each other. The bot refuses to start on WTA-Bot-IBKR's account unless this is true.
+; Better: a second IBKR account — set PaperAccountId / LiveAccountId (and PaperPort / LivePort
+; if it runs on a second Gateway) here.
+AllowSharedAccount = false
+; USER 2026-11-09: the linked paper account made for this bot (WTA-Bot-IBKR keeps DUXXXXXXX)
+PaperAccountId = 
+; Its own IB Gateway (DUXXXXXXX's login); WTA-Bot-IBKR's Gateway keeps 4002
+PaperPort = 4004
+; LiveAccountId = 
+HeartbeatMinutes = 15
+
+[Trading]
+; USER 2026-11-09: MNQ and MES only. Quarterly contracts, chosen and rolled automatically.
+SymbolsToTrade = MNQ,MES
+AiKey = 02171972-SUPERTREND-IBKR
+
+[Signals]
+; The bars the Supertrend is computed on (SuperTrendv2: H1)
+Granularity = H1
+
+[Supertrend]
+; Pine inputs of supertrend_open_source.txt (same as SuperTrendv2.cfg)
+AtrPeriod = 10
+Source = hl2
+Multiplier = 3.0
+ChangeATR = true
+; Complete bars read each scan (10 x AtrPeriod .. 5000)
+CandleCount = 300
+; Seconds after the top of the hour before the closed bar is read
+ScanDelaySeconds = 10
+; A flip is traded only if its bar closed no more than this many bars before the bot started
+StartupGraceBars = 1
+
+; true = open and close on flips only; the four switches below are ignored.
+; USER 2026-11-09: false, so the trailing stop below is used.
+SignalOnly = false
+; Used only when SignalOnly = false. For MNQ / MES the "Pips" values are INDEX POINTS.
+; Placeholders, not backtested.
+EntryPriceEnabled = false
+MaxEntrySlippagePips = 5
+StopLossEnabled = false
+StopLossPips = 50
+TakeProfitEnabled = false
+TakeProfitPips = 100
+; USER 2026-11-09: ON — an IBKR server-side TRAIL this many index points behind, attached
+; on fill. The opposite flip and the 16:15 flatten still close the trade.
+TrailingStopEnabled = true
+TrailingStopPips = 30
+
+; A close or order that failed for a temporary reason (Gateway down, not filled) is retried.
+RetrySeconds = 30
+RetryForMinutes = 60
+
+[Session]
+; Futures policy: flips OPEN trades 09:30-15:45 ET only, everything flattened 16:15 ET.
+; false = every flip at any hour, no flatten (overnight / weekend holds with no stop).
+RestrictToSessionHours = true
+FlattenFutures = true
+
+[Sizing]
+; pip mode: FuturesContracts each (risk sizing needs a stop, which this bot normally has none)
+Mode = pip
+FuturesContracts = 1
+
+[Report]
+Directory = C:\Projects\AI-Trading\WTA-IBKR\Supertrend-IBKR_reports
+
+[Safety]
+DryRun = false

@@ -1,0 +1,71 @@
+; ===================================================================
+; ICT-Silver-Bullet-Nano.cfg — ICT-Silver-Bullet.cfg (2026-11-23 copy) for the E-nano NNQ / NES,
+; SMT pair NNQ:NES, its OWN account (USER 2026-11-23): DUXXXXXXX on Gateway 4024 (the message said
+; DUXXXXXXX; Gateway 4024 is logged in to DUXXXXXXX — USER chose the Gateway login). Read AFTER WTA-Bot-IBKR.cfg.
+; ===================================================================
+; ===================================================================
+; ICT-Silver-Bullet.cfg — settings for ICT-Silver-Bullet.py ON TOP OF WTA-Bot-IBKR.cfg
+; WTA-Bot-IBKR.cfg is read first (Gateway host, ApiPath, [Email] via CredentialsFrom); anything
+; here overrides it. PAPER ONLY: the bot refuses --live.
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+; Its own API connection ids (WTA 41/42, Supertrend 43/44, ORB 45/46, ORBv2/v3 47/48,
+; WTA-Bot3 49-52, ORBv4 53/54)
+LiveClientId = 63
+PaperClientId = 64
+; Needs ITS OWN paper account + Gateway: the bot refuses to start while PaperAccountId is blank,
+; and refuses an account another IBKR bot trades any of its symbols on.
+; USER 2026-11-23: own paper account DUXXXXXXX on Gateway 4024 (not shared).
+; ORBv4 enters 19:00-08:00 ET and flattens 16:15; if it still holds MNQ/MES at 10:00-11:00 this bot
+; skips that contract (IBKR nets per account). This bot is flat by 16:00, so it never blocks ORBv4.
+AllowSharedAccount = false
+PaperAccountId = 
+PaperPort = 4024
+; quotes are polled this often to emulate the FVG limit entry
+PollIntervalSeconds = 2
+HeartbeatMinutes = 15
+
+[Trading]
+; SMT needs BOTH contracts of every pair in [ICT] SMTPairs. Quarterly contracts, chosen and
+; rolled automatically. E-nanos: NNQ (Nasdaq, $0.20/pt) and NES (S&P, $0.50/pt), tick 0.5.
+;   e.g. SymbolsToTrade = NNQ,NES   with SMTPairs = NNQ:NES
+;   or   SymbolsToTrade = MNQ,MES,NNQ,NES   with SMTPairs = MNQ:MES, NNQ:NES
+SymbolsToTrade = NNQ,NES
+AiKey = 02171972-ICT-SBN-IBKR
+
+[Signals]
+Granularity = M1
+
+[ICT]
+; The IS-selected backtest variant (backtests\ict, 2026-11-19). Change only with a new backtest.
+Displacement = 1.0          ; a bar between sweep and MSS with |body| >= this x ATR14 (0 = off)
+Entry = edge                ; edge = FVG near edge | ce = FVG midpoint
+Target = liq                ; liq = next liquidity pool (1-5R, else 2R) | rr2 = 2R
+SMT = true                  ; divergence vs the paired index required (the part of the model that carried the backtest)
+SMTPairs = NNQ:NES          ; SMT partner per symbol, comma-separated pairs, e.g. MNQ:MES, NNQ:NES (blank = MNQ:MES)
+MaxEntriesPerDay = 1        ; per contract
+MaxRiskUsd = 0              ; 0 = off; else skip a setup whose 1R costs more (backtest max 1R was $373)
+ContextSpan = 4 D           ; first 1-min read of the day: prior RTH + overnight (covers a weekend + holiday)
+RecentBars = 180            ; each later read, merged in
+ScanDelaySeconds = 3
+StartupGraceSeconds = 120   ; a fill the bot missed is entered only if its bar closed less than this ago
+RetrySeconds = 10
+RetryForMinutes = 2
+
+[Session]
+; USER 2026-11-19: active 09:30-16:00 ET, close out at 16:00, then the daily report
+FlattenAtET = 16:00
+FlattenAtClose = true
+FlattenFutures = true
+
+[Sizing]
+Mode = pip
+FuturesContracts = 1
+
+[Report]
+Directory = C:\Projects\AI-Trading\WTA-IBKR\ICT-SBN-IBKR_reports
+
+[Safety]
+DryRun = false

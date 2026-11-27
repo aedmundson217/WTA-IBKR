@@ -1,0 +1,45 @@
+# ---- Secrets: real configs stay on disk only; commit the redacted *.cfg.example ----
+.env
+.env.*
+!.env.example
+*.cfg
+!*.cfg.example
+*.pem
+*.key
+ngrok.ini*
+.claude/
+
+# ---- Runtime state written by the running bots/apps (live data, not source) ----
+*.log
+*.lock
+*.csv
+*.db
+*.sqlite
+active_trades_*.json
+boxes_*.json
+daily_risk_*.json
+ibkr_trades_*.json
+earnings_cache.json
+sp500_cache.json
+console_logs/
+*_reports/
+
+# ---- Backtest market data (hundreds of MB; scripts and notes are kept) ----
+backtests/data/
+backtests/**/*.csv
+backtests/**/*.parquet
+backtests/**/*.pkl
+
+# ---- Backups and snapshots ----
+*.bak
+*.bak*
+*.old-*
+_backup_*/
+.revert-*/
+*.zip
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+venv/
+.venv/

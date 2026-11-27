@@ -1,0 +1,14 @@
+; ===================================================================
+; ORB-Bot2-IBKR.cfg — read AFTER WTA-Bot-IBKR.cfg and ORB-Bot-IBKR.cfg (which supply the
+; Gateway 4006, account DUXXXXXXX, clientId 46/45, AI key, Pine inputs, [Email] — everything).
+; Only the dollar trail lives here. USER 2026-11-12: same account and key as ORB-Bot-IBKR; never
+; run both at once (they share the instance lock and the trade book, so stop the original first).
+; ===================================================================
+
+[DollarTrail]
+; <symbol> = <arm $> <trail $>  — unrealised profit on the WHOLE position (MNQ $2/pt, MES $5/pt).
+; At +<arm> an IBKR TRAIL <trail $> behind joins the hard stop's OCA group (the 1xATR stop stays).
+; It REPLACES ORB-Bot-IBKR's breakeven + 0.5R bar-close trail for that symbol.
+; Blank / off = ORB-Bot-IBKR's bar-close trail ([ORB] TrailArmR / TrailDistanceR).
+MNQ = 200 100                  ; 1 contract: arm at +100 pts, trail 50 pts (USER 2026-11-13; was 400 150)
+MES = 100 50                   ; 1 contract: arm at +20 pts,  trail 10 pts

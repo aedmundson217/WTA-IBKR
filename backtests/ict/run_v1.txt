@@ -1,0 +1,74 @@
+days 240  2025-11-18 .. 2026-11-18   IS < 2026-07-28 <= OOS
+{'disp': 0.0, 'entry': 'edge', 'target': 'rr2', 'smt': True, 'IS_n': 62, 'IS_avgR': np.float64(0.015), 'IS_usd': np.float64(-205.0), 'OOS_n': 17, 'OOS_avgR': np.float64(0.495), 'OOS_usd': np.float64(578.0)}
+{'disp': 0.0, 'entry': 'edge', 'target': 'rr2', 'smt': False, 'IS_n': 169, 'IS_avgR': np.float64(0.003), 'IS_usd': np.float64(209.0), 'OOS_n': 52, 'OOS_avgR': np.float64(0.05), 'OOS_usd': np.float64(-624.0)}
+{'disp': 0.0, 'entry': 'edge', 'target': 'liq', 'smt': True, 'IS_n': 62, 'IS_avgR': np.float64(0.224), 'IS_usd': np.float64(1085.0), 'OOS_n': 17, 'OOS_avgR': np.float64(0.3), 'OOS_usd': np.float64(882.0)}
+{'disp': 0.0, 'entry': 'edge', 'target': 'liq', 'smt': False, 'IS_n': 169, 'IS_avgR': np.float64(0.036), 'IS_usd': np.float64(427.0), 'OOS_n': 52, 'OOS_avgR': np.float64(-0.1), 'OOS_usd': np.float64(-878.0)}
+{'disp': 0.0, 'entry': 'ce', 'target': 'rr2', 'smt': True, 'IS_n': 58, 'IS_avgR': np.float64(-0.062), 'IS_usd': np.float64(-792.0), 'OOS_n': 14, 'OOS_avgR': np.float64(0.786), 'OOS_usd': np.float64(707.0)}
+{'disp': 0.0, 'entry': 'ce', 'target': 'rr2', 'smt': False, 'IS_n': 158, 'IS_avgR': np.float64(0.052), 'IS_usd': np.float64(-239.0), 'OOS_n': 50, 'OOS_avgR': np.float64(0.217), 'OOS_usd': np.float64(-121.0)}
+{'disp': 0.0, 'entry': 'ce', 'target': 'liq', 'smt': True, 'IS_n': 58, 'IS_avgR': np.float64(0.16), 'IS_usd': np.float64(279.0), 'OOS_n': 14, 'OOS_avgR': np.float64(0.039), 'OOS_usd': np.float64(297.0)}
+{'disp': 0.0, 'entry': 'ce', 'target': 'liq', 'smt': False, 'IS_n': 158, 'IS_avgR': np.float64(0.069), 'IS_usd': np.float64(176.0), 'OOS_n': 50, 'OOS_avgR': np.float64(-0.163), 'OOS_usd': np.float64(-1012.0)}
+{'disp': 1.0, 'entry': 'edge', 'target': 'rr2', 'smt': True, 'IS_n': 55, 'IS_avgR': np.float64(0.092), 'IS_usd': np.float64(129.0), 'OOS_n': 14, 'OOS_avgR': np.float64(0.576), 'OOS_usd': np.float64(775.0)}
+{'disp': 1.0, 'entry': 'edge', 'target': 'rr2', 'smt': False, 'IS_n': 143, 'IS_avgR': np.float64(-0.0), 'IS_usd': np.float64(-323.0), 'OOS_n': 41, 'OOS_avgR': np.float64(0.042), 'OOS_usd': np.float64(-818.0)}
+{'disp': 1.0, 'entry': 'edge', 'target': 'liq', 'smt': True, 'IS_n': 55, 'IS_avgR': np.float64(0.324), 'IS_usd': np.float64(1412.0), 'OOS_n': 14, 'OOS_avgR': np.float64(0.558), 'OOS_usd': np.float64(1129.0)}
+{'disp': 1.0, 'entry': 'edge', 'target': 'liq', 'smt': False, 'IS_n': 143, 'IS_avgR': np.float64(0.085), 'IS_usd': np.float64(133.0), 'OOS_n': 41, 'OOS_avgR': np.float64(0.016), 'OOS_usd': np.float64(-735.0)}
+{'disp': 1.0, 'entry': 'ce', 'target': 'rr2', 'smt': True, 'IS_n': 52, 'IS_avgR': np.float64(-0.01), 'IS_usd': np.float64(-536.0), 'OOS_n': 11, 'OOS_avgR': np.float64(0.966), 'OOS_usd': np.float64(885.0)}
+{'disp': 1.0, 'entry': 'ce', 'target': 'rr2', 'smt': False, 'IS_n': 135, 'IS_avgR': np.float64(0.011), 'IS_usd': np.float64(-383.0), 'OOS_n': 39, 'OOS_avgR': np.float64(0.101), 'OOS_usd': np.float64(-770.0)}
+{'disp': 1.0, 'entry': 'ce', 'target': 'liq', 'smt': True, 'IS_n': 52, 'IS_avgR': np.float64(0.212), 'IS_usd': np.float64(506.0), 'OOS_n': 11, 'OOS_avgR': np.float64(0.295), 'OOS_usd': np.float64(522.0)}
+{'disp': 1.0, 'entry': 'ce', 'target': 'liq', 'smt': False, 'IS_n': 135, 'IS_avgR': np.float64(0.099), 'IS_usd': np.float64(116.0), 'OOS_n': 39, 'OOS_avgR': np.float64(-0.061), 'OOS_usd': np.float64(-925.0)}
+{'disp': 1.5, 'entry': 'edge', 'target': 'rr2', 'smt': True, 'IS_n': 18, 'IS_avgR': np.float64(-0.099), 'IS_usd': np.float64(-627.0), 'OOS_n': 5, 'OOS_avgR': np.float64(-0.145), 'OOS_usd': np.float64(-28.0)}
+{'disp': 1.5, 'entry': 'edge', 'target': 'rr2', 'smt': False, 'IS_n': 49, 'IS_avgR': np.float64(-0.092), 'IS_usd': np.float64(-856.0), 'OOS_n': 15, 'OOS_avgR': np.float64(0.264), 'OOS_usd': np.float64(193.0)}
+{'disp': 1.5, 'entry': 'edge', 'target': 'liq', 'smt': True, 'IS_n': 18, 'IS_avgR': np.float64(0.008), 'IS_usd': np.float64(-274.0), 'OOS_n': 5, 'OOS_avgR': np.float64(-0.145), 'OOS_usd': np.float64(-28.0)}
+{'disp': 1.5, 'entry': 'edge', 'target': 'liq', 'smt': False, 'IS_n': 49, 'IS_avgR': np.float64(0.028), 'IS_usd': np.float64(-568.0), 'OOS_n': 15, 'OOS_avgR': np.float64(-0.116), 'OOS_usd': np.float64(-114.0)}
+{'disp': 1.5, 'entry': 'ce', 'target': 'rr2', 'smt': True, 'IS_n': 17, 'IS_avgR': np.float64(-0.216), 'IS_usd': np.float64(-733.0), 'OOS_n': 5, 'OOS_avgR': np.float64(0.484), 'OOS_usd': np.float64(183.0)}
+{'disp': 1.5, 'entry': 'ce', 'target': 'rr2', 'smt': False, 'IS_n': 46, 'IS_avgR': np.float64(-0.096), 'IS_usd': np.float64(-731.0), 'OOS_n': 15, 'OOS_avgR': np.float64(0.476), 'OOS_usd': np.float64(430.0)}
+{'disp': 1.5, 'entry': 'ce', 'target': 'liq', 'smt': True, 'IS_n': 17, 'IS_avgR': np.float64(-0.138), 'IS_usd': np.float64(-462.0), 'OOS_n': 5, 'OOS_avgR': np.float64(-0.118), 'OOS_usd': np.float64(29.0)}
+{'disp': 1.5, 'entry': 'ce', 'target': 'liq', 'smt': False, 'IS_n': 46, 'IS_avgR': np.float64(0.036), 'IS_usd': np.float64(-423.0), 'OOS_n': 15, 'OOS_avgR': np.float64(-0.098), 'OOS_usd': np.float64(-12.0)}
+
+IS-selected: (np.float64(1.0), 'edge', 'liq', True)
+disp           1.0
+entry         edge
+target         liq
+smt           True
+IS_n            55
+IS_win        38.2
+IS_avgR      0.324
+IS_usd      1412.0
+IS_pf          1.4
+IS_mdd      -797.0
+OOS_n           14
+OOS_win       64.3
+OOS_avgR     0.558
+OOS_usd     1129.0
+OOS_pf        3.44
+OOS_mdd     -211.0
+ALL_n           69
+ALL_win       43.5
+ALL_avgR     0.372
+ALL_usd     2541.0
+ALL_pf        1.64
+ALL_mdd     -797.0
+MNQ IS {'n': 27, 'win': np.float64(40.7), 'avgR': np.float64(0.309), 'usd': np.float64(780.0), 'pf': np.float64(1.32), 'mdd': np.float64(-754.0)}
+MNQ OOS {'n': 10, 'win': np.float64(50.0), 'avgR': np.float64(0.246), 'usd': np.float64(909.0), 'pf': np.float64(2.97), 'mdd': np.float64(-211.0)}
+MES IS {'n': 28, 'win': np.float64(35.7), 'avgR': np.float64(0.339), 'usd': np.float64(633.0), 'pf': np.float64(1.58), 'mdd': np.float64(-466.0)}
+MES OOS {'n': 4, 'win': np.float64(100.0), 'avgR': np.float64(1.338), 'usd': np.float64(220.0), 'pf': inf, 'mdd': np.float64(0.0)}
+          n      usd  avgR
+month                     
+2025-12   7   -35.43  0.42
+2026-01   9   -15.91 -0.39
+2026-02   5  -531.20 -0.52
+2026-03   6   559.31  0.84
+2026-04   4  -302.96 -0.64
+2026-05   6   398.06  0.27
+2026-06   6   595.81  0.10
+2026-07  13  1276.38  1.43
+2026-08   3   -35.72  0.62
+2026-09   5   166.55  0.17
+2026-10   4    92.79  0.48
+2026-11   1   373.76  1.01
+why
+stop        36
+target      21
+flat1600    12
+Name: count, dtype: int64
+
+Same params, smt flipped -> (np.float64(1.0), 'edge', 'liq', False) OOS {'n': 41, 'win': np.float64(39.0), 'avgR': np.float64(0.016), 'usd': np.float64(-735.0), 'pf': np.float64(0.75), 'mdd': np.float64(-1439.0)} ALL {'n': 184, 'win': np.float64(35.3), 'avgR': np.float64(0.069), 'usd': np.float64(-602.0), 'pf': np.float64(0.95), 'mdd': np.float64(-2844.0)}

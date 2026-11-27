@@ -1,0 +1,42 @@
+; ===================================================================
+; WTA-Bot3-NANO-M5.cfg — WTA-Bot3.py variant: E-nano NNQ / NES on 5-MIN signals, its OWN account
+; (USER 2026-11-23). Read AFTER WTA-Bot-IBKR.cfg (gates, ADX, sizing, session 09:30-15:45 / 16:15
+; flatten, Gateway host, AllowLiveOrders, [Email] via CredentialsFrom). WTA-Bot2-IBKR.cfg is NOT read.
+; E-nanos are 1/10 of the micros: NNQ $0.20/pt (MNQ $2), NES $0.50/pt (MES $5), tick 0.5 pt.
+; USER 2026-11-23: trails and caps scaled to 1/10 of WTA-Bot2's, i.e. the SAME points.
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+; Own API connection ids (WTA 41/42, Supertrend 43/44, ORB 45/46, ORBv2/v3 47/48, WTA3 MES 49/50,
+; WTA3 MNQ 51/52, ORBv4 53/54, ICT 55/56, WTA3 NANO 57/58, ORB2 nano 59/60, ORBv3 nano 61/62, ICT nano 63/64)
+LiveClientId = 57
+PaperClientId = 58
+AllowSharedAccount = false
+; USER 2026-11-23: own paper account DUXXXXXXX on IB Gateway 4018
+PaperAccountId = 
+PaperPort = 4018
+
+[Trading]
+SymbolsToTrade = NNQ,NES
+AiKey = 02171972-WTA-BOT3-NANO-M5
+
+[Signals]
+Granularity = M5
+
+[Gates]
+; R-25 minimum designed risk, scaled for the nanos (WTA-Bot-IBKR.cfg's $5 would skip most NNQ / NES boxes)
+MinRiskUsd = 0.5
+
+[DollarTrail]
+; <symbol> = <arm $> <trail $> on the whole position — WTA-Bot2's MNQ 200/100, MES 100/50 at 1/10
+NNQ = 20 10                    ; 1 contract: arm at +100 pts, trail 50 pts
+NES = 10 5                     ; 1 contract: arm at +20 pts,  trail 10 pts
+
+[RiskCap]
+; WTA-Bot2's MNQ $500 cap at 1/10 = the same 250 pts of stop. Enabled = false switches it off, keeps the value.
+Enabled = true
+NNQ = 50
+
+[Report]
+Directory = C:\Projects\AI-Trading\WTA-IBKR\WTA3-IBKR_reports

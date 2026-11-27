@@ -1,0 +1,31 @@
+; ===================================================================
+; ORB-Bot2-Nano-IBKR.cfg — NY ORB (ORB-Bot2) on the E-nano NNQ / NES, its OWN account (USER 2026-11-23).
+; Read AFTER WTA-Bot-IBKR.cfg and ORB-Bot-IBKR.cfg (the ORB rules: 15-min range, 1 x ATR stop, volume
+; filter, max 2/day, 14:00 last entry, 16:00 flatten). ORB-Bot2-IBKR.cfg is NOT read.
+; E-nanos: NNQ $0.20/pt, NES $0.50/pt (1/10 of MNQ / MES). USER: trails at 1/10 = the same points.
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+LiveClientId = 59
+PaperClientId = 60
+AllowSharedAccount = false
+; USER 2026-11-23: own paper account DUXXXXXXX on IB Gateway 4020 ($1,000)
+PaperAccountId = 
+PaperPort = 4020
+HeartbeatMinutes = 15
+
+[Trading]
+SymbolsToTrade = NNQ,NES
+AiKey = 02171972-ORB2-NANO-IBKR
+
+[Gates]
+MinRiskUsd = 0.5
+
+[DollarTrail]
+; ORB-Bot2's MNQ 200/100 and MES 100/50 at 1/10
+NNQ = 20 10                    ; 1 contract: arm at +100 pts, trail 50 pts
+NES = 10 5                     ; 1 contract: arm at +20 pts,  trail 10 pts
+
+[Report]
+Directory = C:\Projects\AI-Trading\WTA-IBKR\ORB2N-IBKR_reports

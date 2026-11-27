@@ -1,0 +1,177 @@
+; ===================================================================
+; WTA-Bot-IBKR.cfg  —  configuration for WTA-Bot-IBKR.py
+; Same strategy keys as WTA-Oanda\WTA-Bot-OANDA.cfg; the broker is [IBKR].
+; Defaults follow WTA_RULES.md; each key names the rule it implements.
+;
+; SECURITY: do NOT commit an email app password here — prefer the
+;           WTA_IBKR_EMAIL_PASSWORD environment variable (setx works).
+; Inline comments use ';'
+; ===================================================================
+
+[IBKR]
+; paper | live — DEFAULT paper. --paper / --live override per run.
+Platform = paper
+; LIVE orders are refused unless this is true. A manual, deliberate decision.
+AllowLiveOrders = false
+Host = 127.0.0.1
+; IB Gateway: live 4001 / paper 4002   (TWS instead: live 7496 / paper 7497)
+LivePort = 4001
+PaperPort = 4002
+; Unique per connection — 29-32 are the TOS bots, 9xx the OptionAIAgent scripts
+LiveClientId = 41
+PaperClientId = 42
+; Blank = the first account on the Gateway login (env IBKR_PAPER_ACCOUNT / IBKR_LIVE_ACCOUNT also work).
+; The bot refuses to run if a paper platform lands on a live account or vice versa.
+PaperAccountId = 
+LiveAccountId = 
+; IBKR's official TWS API (10.x). The venv's PyPI ibapi 9.81 is too old and is NOT used.
+ApiPath = C:\TWS API\source\pythonclient
+; CFD = forex as IBKR CFDs (SMART)  |  CASH = IDEALPRO spot forex
+ForexSecType = CFD
+; 1 = live quotes (needs market-data subscriptions), 3 = delayed
+MarketDataType = 1
+FuturesExchange = CME
+; MNQ / MES trade the quarterly contract (Mar/Jun/Sep/Dec), picked automatically:
+; the nearest quarter, rolled to the next one this many days before expiry
+; (8 = the CME equity-index roll Thursday). Open trades stay on their own contract.
+RollDaysBeforeExpiry = 8
+RequestTimeoutSeconds = 10
+; A market entry / close not filled in this time is cancelled
+FillTimeoutSeconds = 20
+PollIntervalSeconds = 5
+HeartbeatMinutes = 15
+; Wait between Gateway reconnect attempts (Gateway restarts daily)
+ReconnectSeconds = 30
+
+[Instruments]
+; WTA ticker -> adapter name. Futures by root symbol; forex as BASE_QUOTE.
+MNQ    = MNQ
+MES    = MES
+; E-nano index futures (CME, quarterly, tick 0.5): mapped only; traded by a bot only if it is
+; in that bot's [Trading] SymbolsToTrade (verified on the paper Gateway 2026-11-20)
+NNQ    = NNQ
+NES    = NES
+EURUSD = EUR_USD
+GBPUSD = GBP_USD
+USDJPY = USD_JPY
+USDCHF = USD_CHF
+USDCAD = USD_CAD
+AUDUSD = AUD_USD
+EURJPY = EUR_JPY
+AUDJPY = AUD_JPY
+GBPAUD = GBP_AUD
+EURAUD = EUR_AUD
+GBPJPY = GBP_JPY
+CADCHF = CAD_CHF
+AUDCHF = AUD_CHF
+AUDNZD = AUD_NZD
+CADJPY = CAD_JPY
+
+[Trading]
+; USER 2026-11-08: this bot trades MNQ and MES ONLY — no forex.
+; (The forex pairs in [Instruments] stay mapped but are never traded or even
+; looked up unless added here; they all loaded as CFDs on DUXXXXXXX on 11/08.)
+; MNQ is always read before MES (R-63).
+SymbolsToTrade = MNQ,MES
+AiKey = 02171972-WTA-BOT-IBKR
+
+[Signals]
+EnginePath = C:\Projects\AI-Trading\PMD\signal_engine.py
+; IBKR bar sizes, OANDA-style names: S5 S10 S15 S30 M1 M2 M3 M5 M10 M15 M30 H1 H2 H3 H4 H8 D W M
+Granularity = M5
+CandleCount = 576
+SwingLeftBars = 5
+SwingRightBars = 5
+; "pips": forex pips; for MNQ / MES 1 pip = 1 index point
+StopBufferPips = 0
+FallbackStopPips = 20
+ScanDelaySeconds = 3
+EvaluateEverySeconds = 60
+
+[Gates]
+MinRiskRewardAtSubmit = 1.8        ; R-10
+MinStopTicks = 10                  ; R-11
+MinStopSpreadMultiple = 5          ; R-11
+MinStopRoomPct = 50                ; R-12
+MinBarVolume = 20                  ; R-14 (futures only — forex MIDPOINT bars have no volume)
+MinHeadroomBoxPct = 5              ; R-40
+MinRiskUsd = 5                     ; R-25
+MaxLegsPerCurrency = 2             ; R-24
+MaxConcurrentForex = 3             ; R-42b (forex positions only)
+MaxConcurrentFutures = 2           ; MNQ + MES
+DirectionCap = 8                   ; R-23 (size halved beyond)
+PostFlipBarMinutes = 30            ; R-27
+IgnoreFlipIfLevelsUnchanged = true ; R-28
+AllowReentryAfterTrailStop = true  ; R-44
+MaxReentriesPerBox = 1             ; R-44
+; gate | shadow | off — ADX is inherited from WTA-Bot, not a WTA_RULES.md rule.
+; gate = same as WTA-Bot-OANDA.cfg (AdxFilterEnabled = true)
+AdxMode = gate
+AdxThreshold = 19
+AdxAdaptive = true
+AdxAdaptivePercentile = 50
+AdxAdaptiveFloor = 19
+AdxAdaptiveCeiling = 35
+; Broker-safety check: margin of one entry (IBKR what-if) vs available funds.
+; USER 2026-11-08: 0.75 (was 0.25) so MNQ / MES fit the $4,400 paper account.
+MaxMarginUtilisation = 0.75
+
+[Exits]
+TrailArmRMultiple = 0.25           ; R-30
+TrailDistanceRMultiple = 0.5       ; R-29 (must clear one spread, R-57)
+; 2026-11-10: MUST stay false. The SL, TP and TRAIL share one OCA group; cancelling the
+; hard stop made IBKR cancel the WHOLE group ("Cancelled by Trader"), leaving trades
+; 261110-33 and 261110-48 with no protection at all. With false, all three stay working
+; and the first one to fill cancels the others.
+TrailReplacesHardStop = false
+; none | tp1 | tp2 | tp3   (USER: TP2 is the hard take profit)
+TakeProfitLevel = tp2
+RealisedRiskMultiple = 1.2         ; R-31, report only
+
+[Session]
+; America/New_York. TradingDays: 0=Mon ... 6=Sun
+TradingDays = 0,1,2,3,4
+EntryStartET = 09:30               ; R-58
+NoNewEntriesAfterET = 15:45        ; R-62
+FlattenAtClose = true
+FlattenAtET = 16:15                ; R-61
+; Flatten policy by asset class: futures flatten at 16:15, forex is carried
+FlattenFutures = true
+FlattenForex = false
+RestrictToSessionHours = true
+
+[Sizing]
+; pip = R-21: forex $UsdPerPip per pip; futures FuturesContracts each
+; risk = units sized so a stop-out loses RiskUsdPerTrade
+Mode = pip
+UsdPerPip = 1
+FuturesContracts = 1
+RiskUsdPerTrade = 50
+MaxUnitsPerTrade = 100000
+MaxStopDistancePercent = 5
+EnforceDailyRiskLimit = false
+
+[Safety]
+; true = run every gate and size every trade, send nothing
+DryRun = false
+; 0 = market entry. >0 = limit entry capped this many pips from the quote.
+MaxSlippagePips = 0
+
+[Report]
+; Blank = C:\Projects\AI-Trading\WTA-IBKR\WTA-IBKR_reports\WTA-IBKR-<platform>_report_yymmdd.html
+Directory =
+
+[Email]
+; Daily report email at the 16:15 flatten, with that day's trade log attached.
+SendReports = true
+; Sender + Gmail app password are read AT RUN TIME from the other bot's config, so
+; the password is kept in one place only. A .cfg uses [Email] SendEmailFrom/AppPassword,
+; a .env uses EMAIL_ADDRESS/EMAIL_PASSWORD. Precedence: AppPassword below,
+; then WTA_IBKR_EMAIL_PASSWORD, then CredentialsFrom.
+CredentialsFrom = C:\Projects\AI-Trading\WTA-Oanda\WTA-Bot-OANDA.cfg
+; Blank = the account in CredentialsFrom (the password's owner)
+SendEmailFrom =
+AppPassword =
+ReceiveEmailTo = 
+SmtpServer = smtp.gmail.com
+SmtpPort = 587

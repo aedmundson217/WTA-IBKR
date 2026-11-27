@@ -1,0 +1,4 @@
+test days 2026-08-14 .. 2026-11-18 (60)
+backtest fills 12 | bot dry-run entries 12 | matched 12
+flatten calls 60 for 60 days
+PASS

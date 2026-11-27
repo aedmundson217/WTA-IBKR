@@ -1,0 +1,21 @@
+; ===================================================================
+; WTA-Bot2-IBKR.cfg — read AFTER WTA-Bot-IBKR.cfg (which supplies the Gateway, account
+; DUXXXXXXX, clientId, AI key, gates, sizing, [Email] — everything). Only the dollar trail
+; lives here. USER 2026-11-12: same account and key as WTA-Bot-IBKR; never run both at once
+; (they share the instance lock and the trade book, so stop the original first).
+; ===================================================================
+
+[DollarTrail]
+; <symbol> = <arm $> <trail $>  — unrealised profit on the WHOLE position (MNQ $2/pt, MES $5/pt).
+; At +<arm> an IBKR TRAIL <trail $> behind joins the stop/TP2 OCA group (hard stop + TP2 stay).
+; Blank / off = WTA-Bot-IBKR's R trail ([Exits] TrailArmRMultiple / TrailDistanceRMultiple).
+MNQ = 200 100                  ; 1 contract: arm at +100 pts, trail 50 pts
+MES = 100 50                   ; 1 contract: arm at +20 pts,  trail 10 pts
+
+[RiskCap]
+; USER 2026-11-18: skip an entry whose 1R (|fill - stop| x contracts x $/pt) is above <symbol>'s cap.
+; Enabled = true / false switches every cap on / off and keeps the values. No line = no cap.
+; Backtest 06-16..11-17 (backtests\backtest_risk_cap.py, approximate for WTA): MNQ -$1,016 -> +$1,778
+; at $500 (16 of 125 skipped; 450-550 all better). MES: no cap helps, so none.
+Enabled = true
+MNQ = 500

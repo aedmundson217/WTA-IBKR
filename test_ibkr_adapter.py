@@ -210,6 +210,80 @@ def make_client(tmp, platform='paper', allow_live=False):
     return c
 
 
+class HistoryWatchdog(unittest.TestCase):
+    """12-03: a Gateway that stays connected but never answers bar requests gets its link dropped."""
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.c = make_client(self.tmp)
+        self.reconnects = 0
+        self.answer = False
+
+        def fake_connect():
+            self.reconnects += 1
+            self.c.app = self.app_with_history()
+        self.c.connect = fake_connect
+        self.c.app = self.app_with_history()
+
+    def app_with_history(self):
+        app = FakeApp(self.c, {1: (21000.0, 21000.25)})
+
+        def reqHistoricalData(rid, *a):
+            if self.answer:
+                self.c._append(rid, 'bar')
+                self.c._end(rid)
+        app.reqHistoricalData = reqHistoricalData
+        return app
+
+    def bars(self, what='MNQ 5 mins history'):
+        return self.c._request(lambda rid: self.c.app.reqHistoricalData(rid), timeout=0.05, what=what)
+
+    def timeouts(self, n):
+        for _ in range(n):
+            with self.assertRaises(ia.IbkrError) as e:
+                self.bars()
+            self.assertEqual(e.exception.error_code, 'TIMEOUT')
+
+    def test_drops_link_after_five_timeouts_then_reconnects(self):
+        self.timeouts(ia.HISTORY_WATCHDOG_FAILS - 1)
+        self.assertIsNotNone(self.c.app)                          # 4 timeouts: link kept
+        with self.assertLogs(ia.logger, 'WARNING') as log:
+            self.timeouts(1)
+        self.assertIsNone(self.c.app)                             # 5th: link dropped
+        self.assertIn('Watchdog', ' '.join(log.output))
+        self.answer = True
+        self.assertEqual(self.bars(), ['bar'])                    # next request reconnects
+        self.assertEqual(self.reconnects, 1)
+        self.assertEqual((self.c._hist_fails, self.c._hist_resets), (0, 0))
+
+    def test_at_most_one_reset_per_gap_and_says_when_it_did_not_help(self):
+        self.timeouts(ia.HISTORY_WATCHDOG_FAILS)
+        self.assertIsNone(self.c.app)
+        self.timeouts(ia.HISTORY_WATCHDOG_FAILS)                      # reconnected, still dead, within GAP
+        self.assertIsNotNone(self.c.app)
+        self.c._hist_reset_at -= ia.HISTORY_WATCHDOG_GAP          # GAP has passed
+        with self.assertLogs(ia.logger, 'WARNING') as log:
+            self.timeouts(1)
+        self.assertIsNone(self.c.app)
+        self.assertIn('reset #2', ' '.join(log.output))
+        self.answer = True
+        with self.assertLogs(ia.logger, 'INFO') as log:
+            self.bars()
+        self.assertIn('bars are arriving again', ' '.join(log.output))
+
+    def test_other_requests_and_success_reset_the_count(self):
+        self.timeouts(ia.HISTORY_WATCHDOG_FAILS - 1)
+        with self.assertRaises(ia.IbkrError):                     # a non-history timeout is not counted
+            self.bars(what='MNQ contract details')
+        self.assertEqual(self.c._hist_fails, ia.HISTORY_WATCHDOG_FAILS - 1)
+        self.answer = True
+        self.bars()
+        self.assertEqual(self.c._hist_fails, 0)
+        self.answer = False
+        self.timeouts(ia.HISTORY_WATCHDOG_FAILS - 1)
+        self.assertIsNotNone(self.c.app)
+        self.assertEqual(self.reconnects, 0)
+
+
 class Helpers(unittest.TestCase):
     def test_official_api_loaded(self):
         self.assertGreaterEqual(int(API.version.split('.')[0]), 10)

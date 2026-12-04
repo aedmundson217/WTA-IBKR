@@ -90,6 +90,11 @@ _INFO_CODES = {2100, 2103, 2104, 2105, 2106, 2107, 2108, 2119, 2150, 2157, 2158,
 _WORKING = {'PendingSubmit', 'ApiPending', 'PreSubmitted', 'Submitted', 'PendingCancel'}
 _DONE = {'Filled', 'Cancelled', 'ApiCancelled', 'Inactive'}
 _UNSET_BIG = 1e300                     # IBKR's UNSET_DOUBLE is 1.79e308
+# History watchdog (12-03): on 12-02 Gateway 4002 stayed "connected" but answered no bar request
+# from 06:00 to 12:09 ET, and the bot retried the dead link for 6 hours. After this many history
+# timeouts in a row the link is dropped so the next request reconnects; at most one reset per GAP s.
+HISTORY_WATCHDOG_FAILS = 5
+HISTORY_WATCHDOG_GAP = 300.0
 
 
 # ===================================================================
@@ -429,6 +434,9 @@ class IbkrClient:
         self._cv = threading.Condition(threading.RLock())
         self._next_order_id = None
         self._next_req = 500_000_000     # far above any order id: IBKR's error() mixes the two
+        self._hist_fails = 0             # history watchdog: timeouts in a row
+        self._hist_resets = 0            #   links dropped since bars last arrived
+        self._hist_reset_at = 0.0        #   time of the last drop
         self._managed = []
         self._req = {}                  # reqId -> {'data': [], 'done': bool, 'error': (code,msg)}
         self._tick_req = {}             # reqId -> conId
@@ -705,12 +713,42 @@ class IbkrClient:
         send(rid)
         ok = self._wait(lambda: self._req[rid]['done'], timeout or self.timeout)
         r = self._req.pop(rid)
+        history = 'history' in what
         if r['error'] and not r['data']:
             code, msg = r['error']
             raise IbkrError(f"{what}: [{code}] {msg}", error_code=code)
         if not ok:
+            if history:
+                self._history_stalled(what)
             raise IbkrError(f"{what}: no answer in {timeout or self.timeout:g}s", error_code='TIMEOUT')
+        if history:
+            self._history_ok()
         return r['data']
+
+    def _history_stalled(self, what):
+        """Watchdog: a history request got no answer. After HISTORY_WATCHDOG_FAILS in a row, drop
+        the Gateway link (at most once per HISTORY_WATCHDOG_GAP s); the next request reconnects."""
+        self._hist_fails += 1
+        if self._hist_fails < HISTORY_WATCHDOG_FAILS:
+            return
+        now = time.time()
+        if now - self._hist_reset_at < HISTORY_WATCHDOG_GAP:
+            return
+        self._hist_reset_at = now
+        self._hist_resets += 1
+        again = (f" — reset #{self._hist_resets}, bars did NOT come back after the last one"
+                 if self._hist_resets > 1 else '')
+        logger.warning(f"   🐕 Watchdog: {self._hist_fails} bar requests in a row got no answer (last: "
+                       f"{what}). IBKR looks connected but sends no bars — dropping the Gateway link "
+                       f"to reconnect{again}")
+        self.disconnect()
+
+    def _history_ok(self):
+        if self._hist_resets or self._hist_fails >= HISTORY_WATCHDOG_FAILS:
+            logger.info(f"   🐕 Watchdog: bars are arriving again (after {self._hist_fails} failed "
+                        f"requests, {self._hist_resets} link reset(s))")
+        self._hist_fails = 0
+        self._hist_resets = 0
 
     def _oid_floor(self):
         """1 + the highest order id this client has used (orders seen + the trade book), so a
